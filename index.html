@@ -2,7 +2,7 @@
 <html lang="de" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#030304">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -340,6 +340,19 @@ body.reveal2 .top>*:not(#home){animation:revIn .7s .45s cubic-bezier(.16,1,.3,1)
 body.reveal2 .wrap{animation:revWrap2 1s .25s cubic-bezier(.16,1,.3,1) both}
 @keyframes revIn{from{opacity:0;transform:translateY(-8px)}}
 @keyframes revWrap2{from{opacity:0;transform:translateY(26px);filter:blur(10px)}}
+
+/* ---------- Handy: ruhiger, app-artiger Hintergrund ---------- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media(max-width:700px){
+ .orbs,.gridbg{display:none!important}
+ html,body{background:var(--bg)}
+ body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+ input,textarea{-webkit-user-select:text;user-select:text}
+ button,a{touch-action:manipulation}
+ .top{background:var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ #nav{background:var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+@media (display-mode: standalone){.orbs,.gridbg{display:none!important}}
 </style>
 <div class="lock" id="lock" role="dialog" aria-modal="true" aria-labelledby="lockT">
   <div class="lbox">
