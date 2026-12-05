@@ -180,7 +180,6 @@ td.n,th.n{text-align:right}
   <div class="live" id="live"><i></i><span id="status">Lade Kurse …</span></div>
   <button class="ib sync" id="syncBtn" title="Datenquelle & Sync" aria-label="Datenquelle und Synchronisierung"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5H7z"/></svg><i></i></button>
   <button class="ib" id="refresh" title="Kurse aktualisieren" aria-label="Kurse aktualisieren"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg></button>
-  <button class="ib eye" id="eyeBtn" title="Werte ausblenden" aria-label="Werte ausblenden" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eslash" d="M3 3l18 18"/></svg></button>
   <button class="ib" id="lockBtn" title="Sperren" aria-label="Dashboard sperren"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
   <button class="ib" id="theme" title="Hell / Dunkel" aria-label="Hell oder Dunkel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
 </header>
@@ -371,6 +370,22 @@ body.privacy .fig svg path,body.privacy .fig svg circle{filter:blur(3px)}
 /* Plus-Button dunkel */
 .fab{background:#14161c!important;color:#f2f4fa!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 34px -10px rgba(0,0,0,.8)!important}
 .fab:hover{background:#1b1e26!important}
+
+.hero small{display:flex;align-items:center;gap:8px}
+.hero small .eye{display:inline-grid;place-items:center;width:30px;height:30px;margin:-6px 0;border:0;border-radius:50%;background:none;color:var(--mut);cursor:pointer;transition:color .2s,background .2s}
+.hero small .eye:hover{background:var(--glass2);color:var(--ink)}
+.hero small .eye svg{width:16px;height:16px}
+.hero small .eye:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+body.privacy .hero small .eye{color:var(--acc)}
+/* Handy: Asset-Leiste fest, alle Einträge passen */
+.tab .ls{display:none}
+@media(max-width:700px){
+ #nav{overflow:hidden!important;justify-content:space-between;padding:0 6px!important;touch-action:pan-y;overscroll-behavior-x:none}
+ #nav .tab{padding:14px 5px 13px!important}
+ .tab .lf{display:none}.tab .ls{display:inline}
+ #nav .tab b{font-size:13px}
+}
+@media(max-width:360px){#nav .tab{padding:14px 3px 13px!important}#nav .tab b{font-size:12px}}
 </style>
 <div class="lock" id="lock" role="dialog" aria-modal="true" aria-labelledby="lockT">
   <div class="lbox">
@@ -617,7 +632,8 @@ const accOf=a=>a.k==='xrp'?'var(--xrp)':a.k==='world'?'#5aa8ff':a.k==='em'?'#3ef
 function setOrbs(cs){['--o1','--o2','--o3'].forEach((v,i)=>root.style.setProperty(v,cs[i]))}
 
 function renderNav(T){
-  const item=(k,ic,col,name,sub,right)=>`<button class="tab ${S.view===k?'on':''}" data-v="${k}" style="--c:${col}"><span class="ic">${ic}</span><span><b>${name}</b><small>${sub}</small></span><span>${right}</span></button>`;
+  const SHORT={all:'Gesamt',btc:'BTC',xrp:'XRP',ag:'Silber',world:'World',em:'EM',cash:'Cash',bank:'Bank'};
+  const item=(k,ic,col,name,sub,right)=>`<button class="tab ${S.view===k?'on':''}" data-v="${k}" style="--c:${col}"><span class="ic">${ic}</span><span><b><span class="lf">${name}</span><span class="ls">${SHORT[k]||name}</span></b><small>${sub}</small></span><span>${right}</span></button>`;
   const ph=portfolioHist().map(p=>[p[0],p[1]]);
   nav.innerHTML=item('all','Σ','var(--acc)','Gesamtportfolio',eur0(T.total),spark(ph,'var(--acc)')+`<span class="ch ${sgn(T.plp)}">${pct(T.plp)}</span>`)
    +'<div class="navh">Assets</div>'+T.ps.map(p=>{const c=accOf(p.a);return item(p.a.k,p.a.sym.slice(0,4),c,p.a.name.replace('iShares Core ',''),eur0(p.val),spark(histOf(p.a),c)+`<span class="ch ${sgn(p.chg)}">${pct(p.chg)}</span>`)}).join('')
@@ -745,6 +761,7 @@ function render(){
   const T=totals();renderNav(T);renderTicker(T);
   if(S.view==='all')renderAll(T);else if(S.view==='cash')renderCash(T);else if(S.view==='bank')renderBank(T);else renderAsset(ASSETS.find(a=>a.k===S.view)||ASSETS[0],T);
   main.querySelectorAll('.prow').forEach(r=>r.onclick=()=>go(r.dataset.v));
+  const hs=main.querySelector('.hero small');if(hs&&!hs.querySelector('.eye')){const on=document.body.classList.contains('privacy');hs.insertAdjacentHTML('beforeend',`<button class="eye" type="button" aria-label="Werte ausblenden" aria-pressed="${on}" title="${on?'Werte einblenden':'Werte ausblenden'}"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path class=\"eslash\" d=\"M3 3l18 18\"/></svg></button>`)}
   bindRng();countUps();
 }
 const go=v=>{if(S.view===v)return;S.view=v;persist();for(const k in shown)delete shown[k];render();window.scrollTo({top:0,behavior:'smooth'})};
@@ -757,10 +774,9 @@ let raf=0;addEventListener('pointermove',e=>{if(raf)return;raf=requestAnimationF
 const setTheme=t=>{root.dataset.theme=t;save('pfdash.theme',t)};
 setTheme(load('pfdash.theme','dark'));
 document.getElementById('theme').onclick=()=>setTheme(root.dataset.theme==='dark'?'light':'dark');
-const eyeB=document.getElementById('eyeBtn');
-const setPriv=on=>{document.body.classList.toggle('privacy',on);eyeB.setAttribute('aria-pressed',on);eyeB.title=on?'Werte einblenden':'Werte ausblenden';save('tb.privacy',on)};
+const setPriv=on=>{document.body.classList.toggle('privacy',on);document.querySelectorAll('.eye').forEach(b=>{b.setAttribute('aria-pressed',on);b.title=on?'Werte einblenden':'Werte ausblenden'});save('tb.privacy',on)};
 setPriv(!!load('tb.privacy',false));
-eyeB.onclick=()=>setPriv(!document.body.classList.contains('privacy'));
+main.addEventListener('click',e=>{if(e.target.closest('.eye'))setPriv(!document.body.classList.contains('privacy'))});
 const rb=document.getElementById('refresh');
 rb.onclick=async()=>{rb.classList.add('spin');await refresh();rb.classList.remove('spin')};
 
