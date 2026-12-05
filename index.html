@@ -207,7 +207,8 @@ body.locked .top,body.locked .wrap{filter:blur(22px);opacity:.5;pointer-events:n
 .lbox p.err{color:var(--dn)}
 .kpad{display:none;grid-template-columns:repeat(3,76px);gap:16px 26px;justify-content:center;margin-top:22px}
 .kpad button{height:76px;border-radius:50%;border:1px solid var(--edge);background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);font:300 30px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display",Geist,system-ui,sans-serif;color:var(--ink);cursor:pointer;transition:background .15s,transform .12s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.kpad button:active{background:color-mix(in srgb,var(--ink) 22%,transparent);transform:scale(.94)}
+.kpad button:active,.kpad button.pr{background:color-mix(in srgb,var(--ink) 22%,transparent);transform:scale(.94)}
+.kpad button{-webkit-user-select:none;user-select:none}
 .kpad button.t{border:0;background:none;backdrop-filter:none;font-size:15px;font-weight:400;color:var(--mut)}
 .kpad button:disabled{opacity:.3}
 .kpad .e{visibility:hidden}
@@ -353,6 +354,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  #nav{background:var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
 @media (display-mode: standalone){.orbs,.gridbg{display:none!important}}
+
+/* keine sichtbare Scrollleiste – Scrollen bleibt möglich */
+html,body{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
 </style>
 <div class="lock" id="lock" role="dialog" aria-modal="true" aria-labelledby="lockT">
   <div class="lbox">
@@ -892,7 +897,7 @@ function unlock(){dotsEl.classList.add('ok');pinIn.blur();setTimeout(async()=>{
   setTimeout(()=>document.body.classList.remove('reveal2'),900);
   finish(false);
 },200)}
-function bad(t){dotsEl.classList.remove('shake');void dotsEl.offsetWidth;dotsEl.classList.add('shake');setTimeout(()=>{entry='';dots()},380);say(t,true)}
+function bad(t){entry='';dots();dotsEl.classList.remove('shake');void dotsEl.offsetWidth;dotsEl.classList.add('shake');say(t,true)}
 function checkWait(){
   const left=Math.ceil((until-Date.now())/1000);
   if(left>0){pinIn.disabled=true;kpadB(true);dotsEl.classList.add('dis');say(`Kurz gesperrt – noch ${left} s`,true);setTimeout(checkWait,1000)}
@@ -925,7 +930,10 @@ function kpadB(d){kpEl.querySelectorAll('button[data-n]').forEach(b=>b.disabled=
 function TOUCH(){return matchMedia('(pointer:coarse), (max-width:700px)').matches}
 function applyTouch(){const t=TOUCH();lockEl.classList.toggle('touch',t);pinIn.readOnly=t;pinIn.setAttribute('inputmode',t?'none':'numeric');if(t)pinIn.blur()}
 applyTouch();addEventListener('resize',applyTouch);
-kpEl.addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b||b.disabled)return;if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}press(b.dataset.n)});
+kpEl.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-n]');if(!b||b.disabled)return;e.preventDefault();
+  b.classList.remove('pr');void b.offsetWidth;b.classList.add('pr');setTimeout(()=>b.classList.remove('pr'),160);
+  if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}press(b.dataset.n)});
+kpEl.addEventListener('click',e=>{if(e.detail!==0)return;const b=e.target.closest('button[data-n]');if(b&&!b.disabled)press(b.dataset.n)});
 function armIdle(){clearTimeout(idle);idle=setTimeout(lock,AUTO)}
 ['pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,()=>{if(lockEl.classList.contains('off'))armIdle()},{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lockEl.classList.contains('off')&&(window._hid=Date.now());else if(window._hid&&Date.now()-window._hid>AUTO)lock()});
